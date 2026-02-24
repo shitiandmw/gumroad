@@ -9,6 +9,7 @@ module Subscription::Restartable
       .where(user_id: buyer.id)
       .where.not(deactivated_at: nil)
       .not_cancelled_by_admin
+      .not_is_test_subscription
       .order(created_at: :desc)
       .first
   end
@@ -22,6 +23,7 @@ module Subscription::Restartable
       .where(purchases: { email: email.to_s.downcase.strip })
       .where.not(deactivated_at: nil)
       .not_cancelled_by_admin
+      .not_is_test_subscription
       .order(created_at: :desc)
       .first
   end
@@ -34,6 +36,7 @@ module Subscription::Restartable
       .where(failed_at: nil)
       .where("cancelled_at IS NULL OR cancelled_at > ?", Time.current)
       .where(user_id: buyer.id)
+      .not_is_test_subscription
       .lock
       .first
   end
@@ -47,6 +50,7 @@ module Subscription::Restartable
       .where("cancelled_at IS NULL OR cancelled_at > ?", Time.current)
       .joins(:original_purchase)
       .where(purchases: { email: email.to_s.downcase.strip })
+      .not_is_test_subscription
       .lock
       .first
   end

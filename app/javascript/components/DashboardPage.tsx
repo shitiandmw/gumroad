@@ -324,12 +324,12 @@ export const DashboardPage = ({
         className="border-b-0 sm:border-b"
       />
       {stripe_verification_message ? (
-        <Alert variant="warning">
+        <Alert variant="warning" className="mx-4 mt-4">
           {stripe_verification_message} <a href={Routes.settings_payments_path()}>Update</a>
         </Alert>
       ) : null}
       {show_1099_download_notice ? (
-        <Alert variant="info">
+        <Alert variant="info" className="mx-4 mt-4">
           Your 1099 tax form for {new Date().getFullYear() - 1} is ready!{" "}
           {tax_center_enabled ? (
             <Link href={Routes.tax_center_path({ year: new Date().getFullYear() - 1 })}>Click here to download</Link>

@@ -319,7 +319,11 @@ describe("ProductShowScenario", type: :system, js: true) do
 
       it_behaves_like "with product edit button"
 
-      context "with switching account to user as admin for seller" do
+      it "keeps the edit button visible after scrolling" do
+        visit short_link_url(product.unique_permalink, host: product.user.subdomain_with_protocol)
+        page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+        expect(page).to have_link("Edit product", href: edit_link_url(product, host: DOMAIN))
+      end
         include_context "with switching account to user as admin for seller"
 
         it_behaves_like "with product edit button"

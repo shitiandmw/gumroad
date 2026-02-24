@@ -486,6 +486,14 @@ describe "Products Page Scenario", type: :system, js: true do
       stub_const("DashboardProductsPagePresenter::PER_PAGE", per_page)
     end
 
+    it "auto-focuses the search input when the search popover opens" do
+      visit(products_path)
+
+      click_button "Toggle Search"
+      search_input = find("input[placeholder='Search products']")
+      expect(search_input).to eq(page.driver.browser.switch_to.active_element)
+    end
+
     it "shows the search results" do
       product = create(:product, user: seller, name: "Chicken", unique_permalink: "chicken")
       visit(products_path)

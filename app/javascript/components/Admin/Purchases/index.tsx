@@ -85,6 +85,7 @@ export type Purchase = PurchaseStatesInfo & {
     external_id: string;
     cancelled_at: string | null;
     cancelled_by_buyer: boolean | null;
+    user_requested_cancellation_at: string | null;
     ended_at: string | null;
     failed_at: string | null;
   } | null;
@@ -405,10 +406,19 @@ const Info = ({ purchase }: { purchase: Purchase }) => (
           <dt>Cancelled</dt>
           <dd>
             <BooleanIcon value={!!purchase.subscription.cancelled_at} />
-            {purchase.subscription.cancelled_at
-              ? ` (on ${purchase.subscription.cancelled_at} by ${purchase.subscription.cancelled_by_buyer ? "buyer" : "seller"})`
-              : null}
+            {purchase.subscription.user_requested_cancellation_at
+              ? ` (requested on ${purchase.subscription.user_requested_cancellation_at} by ${purchase.subscription.cancelled_by_buyer ? "buyer" : "seller"})`
+              : purchase.subscription.cancelled_at
+                ? ` (on ${purchase.subscription.cancelled_at} by ${purchase.subscription.cancelled_by_buyer ? "buyer" : "seller"})`
+                : null}
           </dd>
+
+          {purchase.subscription.cancelled_at ? (
+            <>
+              <dt>Access Ends</dt>
+              <dd>{purchase.subscription.cancelled_at}</dd>
+            </>
+          ) : null}
 
           <dt>Ended</dt>
           <dd>

@@ -5,8 +5,16 @@ const Y_OFFSET = 16;
 const useChartTooltip = () => {
   const [tooltipState, setTooltipState] = React.useState<{ x: number; y: number; index: number } | null>(null);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const hideTimeoutRef = React.useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const dots: SVGCircleElement[] = [];
+
+  const clearHideTimeout = () => {
+    if (hideTimeoutRef.current) {
+      clearTimeout(hideTimeoutRef.current);
+      hideTimeoutRef.current = null;
+    }
+  };
 
   return {
     tooltip: tooltipState
@@ -24,8 +32,10 @@ const useChartTooltip = () => {
 
     events: {
       onMouseMove: (e: { activeTooltipIndex?: number }) => {
+        clearHideTimeout();
+
         if (e.activeTooltipIndex == null) {
-          setTooltipState(null);
+          hideTimeoutRef.current = setTimeout(() => setTooltipState(null), 150);
           return;
         }
 
@@ -39,7 +49,10 @@ const useChartTooltip = () => {
         const y = dotRect.y - containerRect.y + dotRect.height / 2;
         setTooltipState({ x, y, index: e.activeTooltipIndex });
       },
-      onMouseLeave: () => setTooltipState(null),
+      onMouseLeave: () => {
+        clearHideTimeout();
+        hideTimeoutRef.current = setTimeout(() => setTooltipState(null), 150);
+      },
     },
   };
 };

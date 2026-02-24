@@ -178,7 +178,7 @@ export const HomeNav = () => {
       <div className="sticky top-0 right-0 left-0 z-50 flex h-20 justify-between border-b border-black bg-white pr-4 pl-4 lg:pr-0 lg:pl-8 dark:border-b-white/35 dark:bg-black">
         <div className="flex items-center gap-2">
           <Link href={Routes.root_path()} className="flex items-center">
-            <img src={logoSvg} loading="lazy" alt="" className="h-7 lg:h-8 dark:invert" />
+            <img src={logoSvg} loading="lazy" alt="" className="h-7 w-auto lg:h-8 dark:invert" />
           </Link>
 
           <a

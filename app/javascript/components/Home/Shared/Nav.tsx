@@ -4,6 +4,7 @@ import * as React from "react";
 import { LoggedInUser } from "$app/types/user";
 import { classNames } from "$app/utils/classNames";
 import { request } from "$app/utils/request";
+import { useFeatureFlags } from "$app/components/FeatureFlags";
 
 import arrowDiagonalIcon from "$assets/images/icons/arrow-diagonal-up-right.svg";
 import starIcon from "$assets/images/icons/solid-star.svg";
@@ -165,12 +166,15 @@ export const HomeNav = () => {
     return url === path;
   };
 
+  const { career_pages } = useFeatureFlags();
+
   const LINKS = [
     { href: Routes.discover_path(), label: "Discover", isInertia: true },
     { href: Routes.gumroad_blog_root_path(), label: "Blog", isInertia: true },
     { href: Routes.pricing_path(), label: "Pricing" },
     { href: Routes.features_path(), label: "Features" },
     { href: Routes.about_path(), label: "About" },
+    ...(career_pages ? [{ href: Routes.careers_path(), label: "Careers" }] : []),
   ];
 
   return (

@@ -17,7 +17,7 @@ describe Api::Mobile::SubscriptionsController, :vcr do
 
   it "returns an error response for a dead subscription" do
     @subscription.cancel_effective_immediately!
-    get :subscription_attributes, params: { id: @subscription.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+    get :subscription_attributes, params: { id: @subscription.external_id }
     assert_response :not_found
     expect(response.parsed_body).to eq({
       success: false,
@@ -26,7 +26,7 @@ describe Api::Mobile::SubscriptionsController, :vcr do
   end
 
   it "returns the correct information if the subscription is still alive" do
-    get :subscription_attributes, params: { id: @subscription.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+    get :subscription_attributes, params: { id: @subscription.external_id }
     assert_response 200
     expect(response.parsed_body).to eq({ success: true, subscription: @subscription.subscription_mobile_json_data }.as_json)
   end

@@ -299,7 +299,6 @@ class UrlRedirect < ApplicationRecord
       download_url = Rails.application.routes.url_helpers.api_mobile_download_product_file_url(token,
                                                                                                file.external_id,
                                                                                                host: UrlService.api_domain_with_protocol)
-      download_url += "?mobile_token=#{Api::Mobile::BaseController::MOBILE_TOKEN}"
       product_file_mobile_json_data[:download_url] = download_url
     end
     product_file_mobile_json_data[:latest_media_location] = file.latest_media_location_for(purchase)

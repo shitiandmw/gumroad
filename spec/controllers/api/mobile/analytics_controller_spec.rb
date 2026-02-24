@@ -8,7 +8,7 @@ describe Api::Mobile::AnalyticsController do
     @app = create(:oauth_application, owner: create(:user))
     @user = create(:user, timezone: "UTC", created_at: Time.utc(2019))
     @params = {
-      mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+      ,
       access_token: create("doorkeeper/access_token", application: @app, resource_owner_id: @user.id, scopes: "creator_api").token
     }
   end

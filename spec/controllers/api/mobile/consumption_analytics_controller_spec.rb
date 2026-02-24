@@ -13,7 +13,7 @@ describe Api::Mobile::ConsumptionAnalyticsController do
       @product_file = @product.product_files.first
       @app = create(:oauth_application, owner: @user)
       @token = create("doorkeeper/access_token", application: @app, resource_owner_id: @purchaser.id, scopes: "mobile_api")
-      @mobile_post_params = { id: @purchase.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: @token.token }
+      @mobile_post_params = { id: @purchase.external_id, access_token: @token.token }
       @purchaseless_url_redirect = create(:readable_url_redirect, link: @product, purchase: nil)
     end
 
@@ -42,23 +42,6 @@ describe Api::Mobile::ConsumptionAnalyticsController do
 
     it "fails to create consumption event if access token is invalid" do
       @mobile_post_params[:access_token] = "invalid_token"
-      consumption_event_params = {
-        event_type: "read",
-        product_file_id: @product_file.external_id,
-        url_redirect_id: @url_redirect.external_id,
-        purchase_id: @purchase.external_id,
-        platform: "android",
-        consumed_at: "2015-09-09T17:26:50PDT"
-      }
-
-      post :create, params: @mobile_post_params.merge(consumption_event_params)
-
-      expect(response.status).to be(401)
-      expect(ConsumptionEvent.all.count).to eq(0)
-    end
-
-    it "fails to create consumption event if mobile token is invalid" do
-      @mobile_post_params[:mobile_token] = "invalid_token"
       consumption_event_params = {
         event_type: "read",
         product_file_id: @product_file.external_id,

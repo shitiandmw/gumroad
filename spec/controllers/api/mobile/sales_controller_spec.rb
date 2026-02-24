@@ -9,7 +9,7 @@ describe Api::Mobile::SalesController, :vcr do
     @purchaser = create(:user)
     @app = create(:oauth_application, owner: @seller)
     @params = {
-      mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+      ,
       access_token: create("doorkeeper/access_token", application: @app, resource_owner_id: @seller.id, scopes: "mobile_api").token
     }
     @purchase = create(:purchase_in_progress, link: @product, seller: @seller, price_cents: 100, total_transaction_cents: 100,

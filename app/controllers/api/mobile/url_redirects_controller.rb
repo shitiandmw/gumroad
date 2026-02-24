@@ -24,7 +24,6 @@ class Api::Mobile::UrlRedirectsController < Api::Mobile::BaseController
   def stream
     m3u8_playlist_link = api_mobile_hls_playlist_url(@url_redirect.token,
                                                      @product_file.external_id,
-                                                     mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
                                                      host: UrlService.api_domain_with_protocol)
     render json: {
       success: true,

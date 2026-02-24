@@ -3,24 +3,15 @@
 class Api::Mobile::BaseController < ApplicationController
   include Pagy::Backend
 
-  before_action :check_mobile_token
-
   rescue_from Pagy::VariableError do |exception|
     render status: :bad_request, json: { error: { message: exception.message } }
   end
-
-  # Secret token that mobile users must provide in each API call
-  MOBILE_TOKEN = GlobalConfig.get("MOBILE_TOKEN")
 
   def current_resource_owner
     impersonated_user || current_api_user
   end
 
   private
-    def check_mobile_token
-      fetch_error("Invalid request", status: :unauthorized) unless ActiveSupport::SecurityUtils.secure_compare(params[:mobile_token].to_s, MOBILE_TOKEN)
-    end
-
     def fetch_url_redirect_by_external_id
       @url_redirect = UrlRedirect.find_by_external_id(params[:id])
       fetch_error("Could not find url redirect") if @url_redirect.nil?

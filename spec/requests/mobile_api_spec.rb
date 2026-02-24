@@ -67,7 +67,7 @@ describe "Mobile API Request Specs" do
     hls += "#EXT-X-STREAM-INF:PROGRAM-ID=1,RESOLUTION=1280x720,CODECS=\"avc1.4d001f,mp4a.40.2\",BANDWIDTH=2805000\nhls_720p_.m3u8\n"
     allow(s3_object).to receive(:get).and_return(double(body: double(read: hls)))
     10.times do
-      get url_redirect.product_json_data[:file_data].last[:streaming_url] + "?mobile_token=#{Api::Mobile::BaseController::MOBILE_TOKEN}"
+      get url_redirect.product_json_data[:file_data].last[:streaming_url]
       expect(response.code.to_i).to eq 200
     end
   end

@@ -348,7 +348,7 @@ class UrlRedirectsController < ApplicationController
         return redirect_to url_redirect_membership_inactive_page_path(@url_redirect.token)
       end
 
-      if params[:access_token].present? && params[:mobile_token] == Api::Mobile::BaseController::MOBILE_TOKEN
+      if params[:access_token].present?
         doorkeeper_authorize! :mobile_api
         if current_api_user.present?
           sign_in current_api_user

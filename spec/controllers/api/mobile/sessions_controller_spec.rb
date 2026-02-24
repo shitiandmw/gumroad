@@ -7,7 +7,7 @@ describe Api::Mobile::SessionsController, :vcr do
     @user = create(:user)
     @app = create(:oauth_application, owner: @user)
     @params = {
-      mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+      ,
       access_token: create("doorkeeper/access_token", application: @app, resource_owner_id: @user.id, scopes: "mobile_api").token
     }
   end

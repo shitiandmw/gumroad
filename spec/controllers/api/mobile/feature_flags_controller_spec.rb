@@ -7,7 +7,7 @@ describe Api::Mobile::FeatureFlagsController do
   let(:app) { create(:oauth_application, owner: user) }
   let(:params) do
     {
-      mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+      ,
       access_token: create("doorkeeper/access_token", application: app, resource_owner_id: user.id, scopes: "mobile_api").token
     }
   end

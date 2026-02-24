@@ -9,7 +9,7 @@ describe Api::Mobile::PurchasesController do
     @purchaser = create(:user)
     @app = create(:oauth_application, owner: @user)
     @params = {
-      mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+      ,
       access_token: create("doorkeeper/access_token", application: @app, resource_owner_id: @purchaser.id, scopes: "mobile_api").token
     }
   end
@@ -206,7 +206,7 @@ describe Api::Mobile::PurchasesController do
       end
       token = create("doorkeeper/access_token", application: @app, resource_owner_id: @purchaser.id, scopes: "edit_products")
 
-      get :index, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token }
+      get :index, params: { access_token: token.token }
 
       expect(response.code).to eq("403")
       expect(response.body).to be_blank

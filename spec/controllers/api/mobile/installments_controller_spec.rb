@@ -10,7 +10,7 @@ describe Api::Mobile::InstallmentsController do
   end
 
   it "returns an error response for a unknown installment" do
-    get :show, params: { id: "xxx", mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+    get :show, params: { id: "xxx" }
 
     assert_response :not_found
     expect(response.parsed_body).to eq({
@@ -20,14 +20,14 @@ describe Api::Mobile::InstallmentsController do
   end
 
   it "returns the correct information if installment is available" do
-    get :show, params: { id: @post.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, follower_id: @follower.external_id }
+    get :show, params: { id: @post.external_id, follower_id: @follower.external_id }
 
     assert_response :success
     expect(response.parsed_body).to eq({ success: true, installment: @post.installment_mobile_json_data(follower: @follower) }.as_json)
   end
 
   it "returns error if none of purchase, subscription, or followers is provided" do
-    get :show, params: { id: @post.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+    get :show, params: { id: @post.external_id }
 
     assert_response :not_found
     expect(response.parsed_body).to eq({

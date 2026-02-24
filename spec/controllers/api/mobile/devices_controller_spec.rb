@@ -22,7 +22,7 @@ describe Api::Mobile::DevicesController do
 
       it "persists device token to the database" do
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
         end.to change { Device.count }.by(1)
 
         expect(response.parsed_body).to eq({ success: true }.as_json)
@@ -37,7 +37,7 @@ describe Api::Mobile::DevicesController do
 
       it "deletes existing device token if already present" do
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
         end.to change { Device.count }.by(1)
 
         expect(response.parsed_body).to eq({ success: true }.as_json)
@@ -50,11 +50,11 @@ describe Api::Mobile::DevicesController do
         expect(created_device.app_version).to eq "1.0.0"
 
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "ios" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "ios" } }
         end.to_not change { Device.count }
 
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "android" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "android" } }
         end.to change { Device.count }.by(1)
       end
     end
@@ -64,7 +64,7 @@ describe Api::Mobile::DevicesController do
 
       it "persists device token to the database" do
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0" } }
         end.to change { Device.count }.by(1)
 
         expect(response.parsed_body).to eq({ success: true }.as_json)
@@ -79,7 +79,7 @@ describe Api::Mobile::DevicesController do
 
       it "does not pass down unfiltered params to the database" do
         expect do
-          post :create, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0", unsafe_param: "UNSAFE" } }
+          post :create, params: { access_token: token.token, device: { token: "abc", device_type: "ios", app_type: Device::APP_TYPES[:creator], app_version: "1.0.0", unsafe_param: "UNSAFE" } }
         end.to change { Device.count }.by(1)
 
         expect(response.parsed_body).to eq({ success: true }.as_json)

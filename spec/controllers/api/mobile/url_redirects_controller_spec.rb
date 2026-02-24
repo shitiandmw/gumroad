@@ -34,7 +34,7 @@ describe Api::Mobile::UrlRedirectsController do
 
   describe "GET fetch_placeholder_products" do
     it "does not provide any placeholder products" do
-      get :fetch_placeholder_products, params: { mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, current_product_unique_permalinks: ["mobile_friendly_placeholder_product"] }
+      get :fetch_placeholder_products, params: { current_product_unique_permalinks: ["mobile_friendly_placeholder_product"] }
 
       assert_response 200
       expect(response.parsed_body).to eq({ success: true, placeholder_products: [] }.as_json)
@@ -52,7 +52,7 @@ describe Api::Mobile::UrlRedirectsController do
     it "provides purchase link and file data if the url redirect is still valid" do
       create(:purchase, url_redirect: @url_redirect, link: @product)
 
-      get :url_redirect_attributes, params: { id: @url_redirect.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: @url_redirect.external_id }
       assert_response 200
       expect(response).to match_json_schema("api/mobile/url_redirect")
 
@@ -65,20 +65,20 @@ describe Api::Mobile::UrlRedirectsController do
 
     it "correctly marks if the url_redirect's purchase is invalid" do
       create(:purchase, url_redirect: @url_redirect, purchase_state: "failed", link: @product)
-      get :url_redirect_attributes, params: { id: @url_redirect.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: @url_redirect.external_id }
       assert_response 200
       expect(response.parsed_body).to eq({ success: true, product: @url_redirect.product_json_data, purchase_valid: false }.as_json)
     end
 
     it "does not return purchase link and file data redirect external id is invalid" do
-      get :url_redirect_attributes, params: { id: @url_redirect.external_id + "invalid", mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: @url_redirect.external_id + "invalid" }
       assert_response 404
       expect(response.parsed_body).to eq({ success: false, message: "Could not find url redirect" }.as_json)
     end
 
     it "returns files in the correct order" do
       create(:purchase, url_redirect: @url_redirect, link: @product)
-      get :url_redirect_attributes, params: { id: @url_redirect.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: @url_redirect.external_id }
       assert_response 200
       expect(response.parsed_body).to eq({ success: true, product: @url_redirect.product_json_data, purchase_valid: true }.as_json)
       expect(response.parsed_body["product"]["file_data"].map { |file| file["name"] }).to eq ["kFDzu.png", "magic.mp3", "test.png"]
@@ -95,7 +95,7 @@ describe Api::Mobile::UrlRedirectsController do
       pdf_variant.product_files = [pdf_product_file]
 
       create(:purchase, url_redirect: @url_redirect, link: @product, variant_attributes: [pdf_variant])
-      get :url_redirect_attributes, params: { id: @url_redirect.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: @url_redirect.external_id }
       assert_response 200
       expect(response.parsed_body).to eq({ success: true, product: @url_redirect.product_json_data, purchase_valid: true }.as_json)
       expect(response.parsed_body["product"]["file_data"].map { |file| file["name"] }).to eq ["billion-dollar-company-chapter-0.pdf"]
@@ -107,7 +107,7 @@ describe Api::Mobile::UrlRedirectsController do
       product.product_files << create(:product_file, position: 0, link: product, url: "#{AWS_S3_ENDPOINT}/#{S3_BUCKET}/attachment/pencil.png")
       subscription = create(:subscription, link: product, cancelled_at: Time.current)
       create(:purchase, url_redirect:, is_original_subscription_purchase: true, purchaser: subscription.user, link: product, subscription:)
-      get :url_redirect_attributes, params: { id: url_redirect.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+      get :url_redirect_attributes, params: { id: url_redirect.external_id }
       assert_response 200
       expect(response.parsed_body["success"]).to eq true
       expect(response.parsed_body["product"]["file_data"]).to be_nil
@@ -147,7 +147,7 @@ describe Api::Mobile::UrlRedirectsController do
       url_redirect.purchase.save!
       url_redirect.update!(is_rental: true, rental_first_viewed_at: 10.days.ago)
       ExpireRentalPurchasesWorker.new.perform
-      get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, format: :json }
+      get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, format: :json }
       expect(response.code).to eq "401"
       expect(response.parsed_body).to eq({ success: false, message: "Your rental has expired." }.as_json)
     end
@@ -160,7 +160,7 @@ describe Api::Mobile::UrlRedirectsController do
       stub_playlist_s3_object_get.call
 
       travel_to(Date.parse("2014-01-27")) do
-        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, format: :json }
+        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, format: :json }
       end
       expect(response).to be_successful
       expect(response.parsed_body).to eq({ success: true, playlist_url: progressive_download_url, subtitles: [] }.as_json)
@@ -169,12 +169,12 @@ describe Api::Mobile::UrlRedirectsController do
     it "returns an m3u8 url if there is an m3u8 file for the product file" do
       stub_playlist_s3_object_get.call
       travel_to(Date.parse("2014-01-27")) do
-        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, format: :json }
+        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, format: :json }
       end
       expect(response).to be_successful
       expect(response.parsed_body).to eq({
         success: true,
-        playlist_url: api_mobile_hls_playlist_url(url_redirect.token, file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, host: UrlService.api_domain_with_protocol),
+        playlist_url: api_mobile_hls_playlist_url(url_redirect.token, file_1.external_id, host: UrlService.api_domain_with_protocol),
         subtitles: []
       }.as_json)
     end
@@ -182,10 +182,10 @@ describe Api::Mobile::UrlRedirectsController do
     it "returns an m3u8 url if there is an m3u8 file for the product file" do
       stub_playlist_s3_object_get.call
       travel_to(Date.parse("2014-01-27")) do
-        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, format: :json }
+        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, format: :json }
       end
       expect(response).to be_successful
-      playlist_link = api_mobile_hls_playlist_url(url_redirect.token, file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, host: UrlService.api_domain_with_protocol)
+      playlist_link = api_mobile_hls_playlist_url(url_redirect.token, file_1.external_id, host: UrlService.api_domain_with_protocol)
       expect(response.parsed_body).to eq({ success: true, playlist_url: playlist_link, subtitles: [] }.as_json)
       additional_params = CGI.parse(playlist_link.partition("?").last).reduce({}) { |memo, (k, v)| memo.merge(k.to_sym => v.first) }
       get :hls_playlist, params: { token: url_redirect.token, product_file_id: file_1.external_id }.merge(additional_params)
@@ -200,11 +200,11 @@ describe Api::Mobile::UrlRedirectsController do
       allow(s3_object).to receive(:presigned_url).and_return(subtitle_en_file_path, subtitle_fr_file_path)
       travel_to Time.current # Freeze time so we can generate the expected URL(that is based on time)
       expected_playlist_url = api_mobile_hls_playlist_url(url_redirect.token, file_1.external_id,
-                                                          mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+                                                          ,
                                                           host: UrlService.api_domain_with_protocol)
 
       get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id,
-                             mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, format: :json }
+                             format: :json }
 
       expect(response).to be_successful
       expect(response.parsed_body["success"]).to eq(true)
@@ -221,7 +221,7 @@ describe Api::Mobile::UrlRedirectsController do
       @request.user_agent = "iOSBuyer/1.3 CFNetwork/711.3.18 Darwin/14.3.0"
       travel_to(Date.parse("2014-01-27")) do
         get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id,
-                               mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN },  format: :json
+                                },  format: :json
       end
       expect(response).to be_successful
       expect(ConsumptionEvent.count).to eq 1
@@ -235,7 +235,7 @@ describe Api::Mobile::UrlRedirectsController do
 
       @request.user_agent = "Dalvik/2.1.0 (Linux; U; Android 5.0.1; Android SDK built for x86 Build/LSX66B)"
       travel_to(Date.parse("2014-01-27")) do
-        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }, format: :json
+        get :stream, params: { token: url_redirect.token, product_file_id: file_1.external_id }, format: :json
       end
       expect(response).to be_successful
       expect(ConsumptionEvent.count).to eq 2
@@ -252,7 +252,7 @@ describe Api::Mobile::UrlRedirectsController do
       stub_playlist_s3_object_get.call
       expect do get :stream, params: { token: url_redirect.token,
                                        product_file_id: file_1.external_id,
-                                       mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+                                       ,
                                        format: :json }
       end.to change { url_redirect.reload.uses }.from(0).to(1)
     end
@@ -277,7 +277,7 @@ describe Api::Mobile::UrlRedirectsController do
       now = Date.parse("2015-03-10")
 
       travel_to(now) do
-        get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+        get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id }
       end
 
       expect(response).to be_successful
@@ -290,7 +290,7 @@ describe Api::Mobile::UrlRedirectsController do
       stub_playlist_s3_object_get.call
       travel_to(Date.parse("2015-03-10")) do
         expect do
-          get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+          get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id }
         end.to change(ConsumptionEvent, :count).by(1)
       end
       expect(response).to be_successful
@@ -312,7 +312,7 @@ describe Api::Mobile::UrlRedirectsController do
       travel_to Date.parse("2014-01-27")
 
       10.times do
-        get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+        get :hls_playlist, params: { token: @url_redirect.token, product_file_id: @file_1.external_id }
 
         expect(response).to be_successful
         expect(response.body =~ /,CODECS=.+$/).to be_truthy
@@ -338,7 +338,7 @@ describe Api::Mobile::UrlRedirectsController do
       expect do
         get :download, params: { token: @url_redirect.token,
                                  product_file_id: @product.product_files.first.external_id,
-                                 mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+                                  }
       end.to change { @url_redirect.reload.uses }.from(0).to(1)
     end
 
@@ -357,7 +357,7 @@ describe Api::Mobile::UrlRedirectsController do
       @request.user_agent = "iOSBuyer/1.3 CFNetwork/711.3.18 Darwin/14.3.0"
 
       10.times do
-        get :download, params: { token: @url_redirect.token, product_file_id: @product.product_files.first.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN }
+        get :download, params: { token: @url_redirect.token, product_file_id: @product.product_files.first.external_id }
         expect(response.code.to_i).to eq 302
         expect(response.headers["Location"]).to eq loc_url
       end
@@ -384,7 +384,7 @@ describe Api::Mobile::UrlRedirectsController do
         get :download, params: {
           token: @url_redirect.token,
           product_file_id: product_file.external_id,
-          mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN
+          
         }
       end.to change(ConsumptionEvent, :count).by(1)
       expect(response).to be_redirect

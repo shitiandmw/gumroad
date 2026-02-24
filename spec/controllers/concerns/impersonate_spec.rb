@@ -172,7 +172,7 @@ describe Impersonate, type: :controller do
       end
       let(:params) do
         {
-          mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN,
+          ,
           access_token:
         }
       end

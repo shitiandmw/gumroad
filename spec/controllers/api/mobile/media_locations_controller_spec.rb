@@ -13,7 +13,7 @@ describe Api::Mobile::MediaLocationsController do
       @product_file = @product.product_files.first
       @app = create(:oauth_application, owner: @user)
       @token = create("doorkeeper/access_token", application: @app, resource_owner_id: @purchaser.id, scopes: "mobile_api")
-      @mobile_post_params = { id: @purchase.external_id, mobile_token: Api::Mobile::BaseController::MOBILE_TOKEN, access_token: @token.token }
+      @mobile_post_params = { id: @purchase.external_id, access_token: @token.token }
     end
 
     it "successfully creates media_location" do
@@ -42,23 +42,6 @@ describe Api::Mobile::MediaLocationsController do
 
     it "fails to create consumption event if access token is invalid" do
       @mobile_post_params[:access_token] = "invalid_token"
-      media_location_params = {
-        product_file_id: @product_file.external_id,
-        url_redirect_id: @url_redirect.external_id,
-        purchase_id: @purchase.external_id,
-        platform: "android",
-        consumed_at: "2015-09-09T17:26:50PDT",
-        location: 1,
-      }
-
-      post :create, params: @mobile_post_params.merge(media_location_params)
-
-      expect(response.status).to be(401)
-      expect(MediaLocation.all.count).to eq(0)
-    end
-
-    it "fails to create consumption event if mobile token is invalid" do
-      @mobile_post_params[:mobile_token] = "invalid_token"
       media_location_params = {
         product_file_id: @product_file.external_id,
         url_redirect_id: @url_redirect.external_id,

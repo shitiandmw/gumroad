@@ -30,6 +30,7 @@ type TaxIdConfig = {
   placeholder: string;
   minLength?: number;
   maxLength?: number;
+  helpText?: string;
   idSuffix: string;
 };
 
@@ -234,7 +235,7 @@ const AccountDetailsSection = ({
         maxLength: 13,
         idSuffix: "argentina-id-number",
       },
-      PE: { label: "DNI number", placeholder: "12345678-9", minLength: 10, maxLength: 10, idSuffix: "peru-id-number" },
+      PE: { label: "DNI number", placeholder: "12345678-9", minLength: 10, maxLength: 10, helpText: "Enter the full 10-character DNI including the hyphen and check digit (e.g. 12345678-9)", idSuffix: "peru-id-number" },
       PK: {
         label: "National Identity Card Number (SNIC or CNIC)",
         placeholder: "•••••••••",
@@ -723,6 +724,9 @@ const AccountDetailsSection = ({
                   </div>
                 ) : null}
               </FieldsetTitle>
+              {businessTaxIdConfig.helpText ? (
+                <FieldsetDescription>{businessTaxIdConfig.helpText}</FieldsetDescription>
+              ) : null}
               <Input
                 id={`${uid}-${businessTaxIdConfig.idSuffix}`}
                 type="text"
@@ -1198,6 +1202,9 @@ const AccountDetailsSection = ({
             <FieldsetTitle>
               <Label htmlFor={`${uid}-${individualTaxIdConfig.idSuffix}`}>{individualTaxIdConfig.label}</Label>
             </FieldsetTitle>
+            {individualTaxIdConfig.helpText ? (
+              <FieldsetDescription>{individualTaxIdConfig.helpText}</FieldsetDescription>
+            ) : null}
             <Input
               id={`${uid}-${individualTaxIdConfig.idSuffix}`}
               type="text"

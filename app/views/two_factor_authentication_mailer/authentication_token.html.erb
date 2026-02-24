@@ -1,12 +1,19 @@
 <%= header_section "Two-Factor Authentication" %>
 <div>
-  We have detected a new login to your Gumroad account. Please enter this authentication token in the challenge page to continue:
+  We have detected a new login to your Gumroad account.
   <p>
+    Please enter this authentication token in the challenge page to continue:
+  </p>
+  <p style="text-align: center; font-size: 32px; letter-spacing: 4px; margin: 24px 0;">
     <strong>
       <%= simple_format @authentication_token %>
     </strong>
   </p>
-  You can also click the following button to continue with your login.
+  <p>
+    This authentication token and login link will expire in <%= distance_of_time_in_words(TwoFactorAuthentication::TOKEN_VALIDITY) %>.
+  </p>
+  <p>
+    You can also click the following button:
+  </p>
   <%= link_to "Login", verify_two_factor_authentication_url(token: @authentication_token, user_id: @user.encrypted_external_id, format: :html), class: "button primary" %>
-  This authentication token and login link will expire in <%= distance_of_time_in_words(TwoFactorAuthentication::TOKEN_VALIDITY) %>.
 </div>

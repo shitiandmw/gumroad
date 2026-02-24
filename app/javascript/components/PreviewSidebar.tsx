@@ -5,7 +5,7 @@ import { Icon } from "$app/components/Icons";
 import { WithTooltip } from "$app/components/WithTooltip";
 
 export const WithPreviewSidebar = ({ children, className, ...props }: React.ComponentProps<"div">) => (
-  <div className={cx("squished lg:grid lg:grid-cols-[1fr_30vw]", className)} {...props}>
+  <div className={cx("squished lg:grid lg:grid-cols-[minmax(0,1fr)_30vw]", className)} {...props}>
     {children}
   </div>
 );

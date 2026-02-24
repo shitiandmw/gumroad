@@ -25,18 +25,28 @@ class HelpCenter::ArticlesController < HelpCenter::BaseController
   def show
     article = HelpCenter::Article.find_by!(slug: params[:slug])
 
+    # Render the article partial to populate @description (set in each partial's first line)
+    rendered_content = render_to_string(article)
+    description = @description
+
     title = "#{article.title} - Gumroad Help Center"
     canonical_url = help_center_article_url(article)
 
     set_meta_tag(title:)
     set_meta_tag(tag_name: "link", rel: "canonical", href: canonical_url, head_key: "canonical")
 
+    if description.present?
+      set_meta_tag(name: "description", content: description)
+      set_meta_tag(property: "og:description", value: description)
+      set_meta_tag(name: "twitter:description", content: description)
+    end
+
     set_meta_tag(property: "og:title", value: title)
     set_meta_tag(property: "og:url", value: canonical_url)
 
     set_meta_tag(name: "twitter:title", content: title)
 
-    render inertia: "HelpCenter/Articles/Show", props: help_center_presenter.article_props(article)
+    render inertia: "HelpCenter/Articles/Show", props: help_center_presenter.article_props(article, rendered_content:)
   end
 
   private
